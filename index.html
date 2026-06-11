@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LB Scan - Your Favorite Scanner App</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-color: #00bfa5;
+            --dark-teal: #005b4f;
+            --gradient-bg: linear-gradient(135deg, #00bfa5 0%, #00796b 50%, #004d40 100%);
+            --panel-bg: rgba(255, 255, 255, 0.95);
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: var(--gradient-bg);
+            background-attachment: fixed;
+            min-height: 100vh;
+            color: #263238;
+            overflow-x: hidden;
+        }
+
+        /* --- SCREEN 1: SPLASH SCREEN --- */
+        #splash-screen {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            height: 100vh;
+            padding: 40px 20px;
+            color: white;
+            text-align: center;
+            position: fixed;
+            width: 100%;
+            z-index: 1000;
+            background: var(--gradient-bg);
+            transition: transform 0.4s ease-in-out;
+        }
+
+        .splash-main {
+            margin-top: 10vh;
+        }
+
+        .app-logo-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+            animation: float 3s ease-in-out infinite;
+            color: #fff;
+            text-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-12px); }
+            100% { transform: translateY(0px); }
+        }
+
+        .splash-main h1 {
+            font-size: 46px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .tagline {
+            font-size: 16px;
+            opacity: 0.9;
+            font-weight: 300;
+            margin-bottom: 40px;
+        }
+
+        .enter-btn {
+            background: white;
+            color: #00796b;
+            border: none;
+            padding: 15px 45px;
+            font-size: 18px;
+            font-weight: 600;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.25);
+            transition: 0.3s;
+        }
+
+        .enter-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.35);
+        }
+
+        .profile-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 8px 20px;
+            border-radius: 50px;
+            backdrop-filter: blur(5px);
+            margin-bottom: 10px;
+        }
+
+        .profile-img {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        .developer-credit {
+            font-size: 14px;
+            font-weight: 400;
+            letter-spacing: 1px;
+        }
+
+        /* --- SCREEN 2: MAIN SCANNER WORKSPACE --- */
+        #main-workspace {
+            display: none;
+            max-width: 750px;
+            margin: 0 auto;
+            padding: 20px;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; } to { opacity: 1; }
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+            background: var(--panel-bg);
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        header h2 {
+            color: #00796b;
+            font-size: 24px;
+        }
+
+        #upload-box {
+            background: var(--panel-bg);
+            border: 3px dashed #00bfa5;
+            border-radius: 15px;
+            padding: 50px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        #upload-box:hover {
+            background: #e0f2f1;
+            border-color: #00796b;
+        }
+
+        #upload-box i {
+            font-size: 55px;
+            color: #00796b;
+            margin-bottom: 15px;
+        }
+
+        .preview-container {
+            display: none;
+            background: #333;
+            border-radius: 12px;
+            padding: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+            position: relative;
+        }
+
+        .canvas-wrapper {
+            position: relative;
+            display: inline-block;
+            max-width: 100%;
+            cursor: move;
+        }
+
+        canvas {
+            display: block;
+            max-width: 100%;
+            max-height: 55vh;
+            border-radius: 6px;
+        }
+
+        .crop-overlay {
+            position: absolute;
+            border: 2px dashed #fff;
+            box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.5);
+            display: none;
+            cursor: move;
+        }
+
+        .crop-handle {
+            width: 12px;
+            height: 12px;
+            background: #00bfa5;
+            border: 2px solid white;
+            position: absolute;
+            border-radius: 50%;
+        }
+        .ch-nw { top: -6px; left: -6px; cursor: nwse-resize; }
+        .ch-ne { top: -6px; right: -6px; cursor: nesw-resize; }
+        .ch-sw { bottom: -6px; left: -6px; cursor: nesw-resize; }
+        .ch-se { bottom: -6px; right: -6px; cursor: nwse-resize; }
+
+        .crop-hint {
+            color: #ffff00;
+            font-size: 12px;
+            margin-top: 8px;
+            display: none;
+            font-weight: bold;
+        }
+
+        .filter-section {
+            display: none;
+            background: var(--panel-bg);
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .filter-section h3 {
+            font-size: 13px;
+            text-transform: uppercase;
+            color: #546e7a;
+            margin-bottom: 12px;
+            text-align: left;
+        }
+
+        .filters-wrapper {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding-bottom: 12px;
+        }
+
+        .filter-btn {
+            flex: 0 0 95px;
+            background: #f0f4f4;
+            border: 2px solid transparent;
+            padding: 10px 5px;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: center;
+            transition: 0.2s;
+        }
+
+        .filter-btn i {
+            display: block;
+            font-size: 18px;
+            margin-bottom: 6px;
+            color: #546e7a;
+        }
+
+        .filter-btn span {
+            font-size: 11px;
+            font-weight: 600;
+            display: block;
+        }
+
+        .filter-btn.active {
+            background: #e0f2f1;
+            border-color: #00796b;
+            color: #00796b;
+        }
+
+        .filter-btn.active i { color: #00796b; }
+
+        .btn-block {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: 0.3s;
+        }
+
+        .btn-done {
+            background: #00796b;
+            color: white;
+            box-shadow: 0 4px 10px rgba(0, 121, 107, 0.3);
+        }
+        .btn-done:hover { background: #004d40; }
+
+        .share-panel {
+            display: none;
+            background: var(--panel-bg);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            margin-top: 20px;
+        }
+
+        .share-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .btn-share {
+            flex-direction: column;
+            padding: 14px 8px;
+            border: none;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-download { background: #0288d1; }
+        .btn-whatsapp { background: #25D366; }
+        .btn-email { background: #e53935; }
+
+        .email-list {
+            display: none;
+            background: #f5f5f5;
+            border-radius: 10px;
+            margin-top: 15px;
+            padding: 8px;
+            text-align: left;
+        }
+
+        .email-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px;
+            border-bottom: 1px solid #e0e0e0;
+            cursor: pointer;
+        }
+        .email-item:last-child { border-bottom: none; }
+        .email-item:hover { background: #e0f2f1; color: #00796b; }
+
+        .inner-footer {
+            margin-top: 30px;
+            text-align: center;
+            color: rgba(255,255,255,0.7);
+            font-size: 13px;
+            letter-spacing: 0.5px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="splash-screen">
+        <div></div>
+        
+        <div class="splash-main">
+            <div class="app-logo-icon">
+                <i class="fa-solid fa-layer-group"></i>
+            </div>
+            <h1>LB Scan</h1>
+            <p class="tagline">Your Favorite Scanner App</p>
+            <button class="enter-btn" onclick="navigateTo('workspace')">Enter Scanner <i class="fa-solid fa-arrow-right"></i></button>
+        </div>
+
+        <div class="profile-container">
+            <img class="profile-img" src="https://scontent.fcmb12-1.fna.fbcdn.net/v/t39.30808-6/529384857_1252952762978365_7219917366538805349_n.jpg?stp=dst-jpg_tt6&cstp=mx960x960&ctp=s960x960&_nc_cat=102&ccb=1-7&_nc_sid=6ee11a&_nc_eui2=AeEI3Pw4EGP7o0AZDO_0FAKxHTD8hOs-hBgdMPyE6z6EGKBDSl0dKjzqOaxoFnP477PUWQ94Qj5VVZLewhBgbtCH&_nc_ohc=GNhSr7oyiIoQ7kNvwEx5L1P&_nc_oc=AdqzkLNyW0SHgLPQGFHFtO0lfN4Vn74L3-x58ZrMIqqGeIytlCGT6i004riv1QiTi2RV8UoXLMaeLBQ9T1H57k10&_nc_zt=23&_nc_ht=scontent.fcmb12-1.fna&_nc_gid=Dg5dH005QLrd2hDuy4xtew&_nc_ss=7b2a8&oh=00_Af8KE28UFO4nQ6R3F-gGRfqNY1unu9LFlh5a6oO1xeUT2w&oe=6A30DE66" alt="Lahiru Bandara">
+            <div class="developer-credit">Developed by Lahiru Bandara</div>
+        </div>
+    </div>
+
+
+    <div id="main-workspace">
+        <header>
+            <h2><i class="fa-solid fa-layer-group"></i> LB Scan Pro</h2>
+        </header>
+
+        <div id="upload-box" onclick="document.getElementById('file-input').click()">
+            <i class="fa-solid fa-folder-open"></i>
+            <h3>Choose a Document Photo</h3>
+            <p>Upload once to scan and edit</p>
+            <input type="file" id="file-input" accept="image/*" style="display: none;" onchange="loadImage(event)">
+        </div>
+
+        <div class="preview-container" id="preview-container">
+            <div class="canvas-wrapper" onclick="triggerManualCrop()">
+                <canvas id="document-canvas"></canvas>
+                <div class="crop-overlay" id="cropBox">
+                    <div class="crop-handle ch-nw"></div>
+                    <div class="crop-handle ch-ne"></div>
+                    <div class="crop-handle ch-sw"></div>
+                    <div class="crop-handle ch-se"></div>
+                </div>
+            </div>
+            <div class="crop-hint" id="cropHint">💡 Photo Crop Mode Activated: Click 'Done' to finalize layout.</div>
+        </div>
+
+        <div class="filter-section" id="filter-section">
+            <h3>Select Filter</h3>
+            <div class="filters-wrapper">
+                <div class="filter-btn active" id="f-original" onclick="applyFilter('original')">
+                    <i class="fa-solid fa-image"></i><span>Original</span>
+                </div>
+                <div class="filter-btn" id="f-enhance" onclick="applyFilter('enhance')">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i><span>Enhance</span>
+                </div>
+                <div class="filter-btn" id="f-lighten" onclick="applyFilter('lighten')">
+                    <i class="fa-solid fa-sun"></i><span>Lighten</span>
+                </div>
+                <div class="filter-btn" id="f-magic" onclick="applyFilter('magic')">
+                    <i class="fa-solid fa-bolt"></i><span>Magic Pro</span>
+                </div>
+                <div class="filter-btn" id="f-noshadow" onclick="applyFilter('noshadow')">
+                    <i class="fa-solid fa-shadows-into-light"></i><span>No Shadow</span>
+                </div>
+                <div class="filter-btn" id="f-eco" onclick="applyFilter('eco')">
+                    <i class="fa-solid fa-leaf"></i><span>Eco</span>
+                </div>
+                <div class="filter-btn" id="f-bw" onclick="applyFilter('bw')">
+                    <i class="fa-solid fa-circle-half-stroke"></i><span>B & W</span>
+                </div>
+            </div>
+
+            <div class="action-container">
+                <button class="btn-block btn-done" onclick="navigateTo('share')"><i class="fa-solid fa-circle-check"></i> Done</button>
+            </div>
+        </div>
+
+        <div class="share-panel" id="share-panel">
+            <h3><i class="fa-solid fa-share-nodes"></i> Export Options</h3>
+            <div class="share-grid">
+                <button class="btn-share btn-download" onclick="downloadDoc()"><i class="fa-solid fa-download"></i>Save to Device</button>
+                <button class="btn-share btn-whatsapp" onclick="shareWhatsApp()"><i class="fa-brands fa-whatsapp"></i>WhatsApp</button>
+                <button class="btn-share btn-email" onclick="toggleEmailList()"><i class="fa-solid fa-envelope"></i>Email</button>
+            </div>
+
+            <div class="email-list" id="email-list">
+                <h4 style="font-size: 13px; margin-bottom: 8px; color: #546e7a;">Select PLC Recipient:</h4>
+                <div class="email-item" onclick="sendEmail('lahirunb@plc.lk')"><span>lahirunb@plc.lk</span><i class="fa-solid fa-paper-plane"></i></div>
+                <div class="email-item" onclick="sendEmail('Hashinin@plc.lk')"><span>Hashinin@plc.lk</span><i class="fa-solid fa-paper-plane"></i></div>
+                <div class="email-item" onclick="sendEmail('Dilkis@plc.lk')"><span>Dilkis@plc.lk</span><i class="fa-solid fa-paper-plane"></i></div>
+                <div class="email-item" onclick="sendEmail('chamodyai@plc.lk')"><span>chamodyai@plc.lk</span><i class="fa-solid fa-paper-plane"></i></div>
+                <div class="email-item" onclick="sendEmail('nalakau@plc.lk')"><span>nalakau@plc.lk</span><i class="fa-solid fa-paper-plane"></i></div>
+            </div>
+        </div>
+
+        <div class="inner-footer">
+            <p>Developed by Lahiru Bandara</p>
+        </div>
+    </div>
+
+    <script>
+        const splashScreen = document.getElementById('splash-screen');
+        const mainWorkspace = document.getElementById('main-workspace');
+        const uploadBox = document.getElementById('upload-box');
+        const canvas = document.getElementById('document-canvas');
+        const ctx = canvas.getContext('2d');
+        
+        let originalImage = new Image();
+        let selectedFilter = 'original';
+        let isCropMode = false;
+        let currentState = 'splash';
+
+        // Initial State Setup
+        window.onload = function() {
+            window.history.pushState({page: 'splash'}, '');
+        };
+
+        // Custom Navigation Logic
+        function navigateTo(targetState) {
+            currentState = targetState;
+            window.history.pushState({page: targetState}, '');
+            renderState();
+        }
+
+        // Phone Back Button Event Listener
+        window.onpopstate = function(event) {
+            if (event.state && event.state.page) {
+                currentState = event.state.page;
+                renderState();
+            }
+        };
+
+        // Screen Rendering Management
+        function renderState() {
+            if (currentState === 'splash') {
+                splashScreen.style.transform = 'translateY(0)';
+                splashScreen.style.display = 'flex';
+                mainWorkspace.style.display = 'none';
+            } 
+            else if (currentState === 'workspace') {
+                splashScreen.style.transform = 'translateY(-100vh)';
+                setTimeout(() => { splashScreen.style.display = 'none'; }, 400);
+                mainWorkspace.style.display = 'block';
+                document.getElementById('share-panel').style.display = 'none';
+                if(originalImage.src) {
+                    document.getElementById('filter-section').style.display = 'block';
+                }
+            } 
+            else if (currentState === 'share') {
+                document.getElementById('share-panel').style.display = 'block';
+                window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+            }
+        }
+
+        function loadImage(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                originalImage.onload = function() {
+                    let targetWidth = originalImage.width;
+                    let targetHeight = originalImage.height;
+
+                    if (targetWidth > 1200) {
+                        targetWidth = 1200;
+                        targetHeight = (originalImage.height / originalImage.width) * 1200;
+                    }
+
+                    canvas.width = targetWidth;
+                    canvas.height = targetHeight;
+                    
+                    uploadBox.style.display = 'none';
+                    document.getElementById('preview-container').style.display = 'block';
+                    document.getElementById('filter-section').style.display = 'block';
+                    
+                    selectedFilter = 'original';
+                    updateFilterUI();
+                    renderCanvas();
+                }
+                originalImage.src = e.target.result;
+            }
+            reader.readAsDataURL(file);
+        }
+
+        function triggerManualCrop() {
+            const cropBox = document.getElementById('cropBox');
+            const hint = document.getElementById('cropHint');
+            
+            if(!isCropMode) {
+                isCropMode = true;
+                cropBox.style.display = 'block';
+                hint.style.display = 'block';
+                
+                cropBox.style.top = '10%';
+                cropBox.style.left = '10%';
+                cropBox.style.width = '80%';
+                cropBox.style.height = '80%';
+            } else {
+                isCropMode = false;
+                cropBox.style.display = 'none';
+                hint.style.display = 'none';
+                processManualCrop();
+            }
+        }
+
+        function processManualCrop() {
+            const tempCanvas = document.createElement('canvas');
+            const tempCtx = tempCanvas.getContext('2d');
+            
+            tempCanvas.width = canvas.width * 0.8;
+            tempCanvas.height = canvas.height * 0.8;
+            
+            tempCtx.drawImage(canvas, canvas.width * 0.1, canvas.height * 0.1, canvas.width * 0.8, canvas.height * 0.8, 0, 0, tempCanvas.width, tempCanvas.height);
+            
+            canvas.width = tempCanvas.width;
+            canvas.height = tempCanvas.height;
+            ctx.drawImage(tempCanvas, 0, 0);
+            
+            originalImage.src = canvas.toDataURL();
+        }
+
+        function applyFilter(filterType) {
+            selectedFilter = filterType;
+            updateFilterUI();
+            renderCanvas();
+        }
+
+        function updateFilterUI() {
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`f-${selectedFilter}`).classList.add('active');
+        }
+
+        function renderCanvas() {
+            if (!originalImage.src) return;
+            ctx.drawImage(originalImage, 0, 0, canvas.width, canvas.height);
+
+            const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const data = imgData.data;
+
+            let brightness = 0; let contrast = 0;
+            let isGray = false; let isEco = false; let isMagic = false;
+
+            switch(selectedFilter) {
+                case 'enhance': brightness = 20; contrast = 30; break;
+                case 'lighten': brightness = 40; contrast = 10; break;
+                case 'magic': brightness = 20; contrast = 50; isMagic = true; break;
+                case 'noshadow': brightness = 30; contrast = 20; break;
+                case 'eco': brightness = 15; contrast = 35; isEco = true; break;
+                case 'bw': isGray = true; contrast = 65; brightness = 15; break;
+            }
+
+            const factor = (259 * (contrast + 255)) / (255 * (259 - contrast));
+
+            for (let i = 0; i < data.length; i += 4) {
+                let r = data[i]; let g = data[i+1]; let b = data[i+2];
+
+                if (isGray) {
+                    let v = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+                    r = g = b = v;
+                }
+                if (brightness !== 0) {
+                    r += brightness; g += brightness; b += brightness;
+                }
+                if (contrast !== 0) {
+                    r = factor * (r - 128) + 128;
+                    g = factor * (g - 128) + 128;
+                    b = factor * (b - 128) + 128;
+                }
+                if (isMagic) {
+                    let gray = 0.299 * r + 0.587 * g + 0.114 * b;
+                    if (gray > 125) { 
+                        r = Math.min(r * 1.35, 255); g = Math.min(g * 1.35, 255); b = Math.min(b * 1.35, 255);
+                    } else {
+                        r = Math.max(r * 0.75, 0); g = Math.max(g * 0.75, 0); b = Math.max(b * 0.75, 0);
+                    }
+                }
+                if (isEco) {
+                    let v = 0.3 * r + 0.59 * g + 0.11 * b;
+                    r = v - 8; g = v + 12; b = v - 12;
+                }
+
+                data[i] = Math.max(0, Math.min(255, r));
+                data[i+1] = Math.max(0, Math.min(255, g));
+                data[i+2] = Math.max(0, Math.min(255, b));
+            }
+            ctx.putImageData(imgData, 0, 0);
+        }
+
+        function downloadDoc() {
+            const link = document.createElement('a');
+            link.download = 'LB_Scan_Document.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+
+        function shareWhatsApp() {
+            const textMsg = encodeURIComponent("Hi, I shared a document scanned via LB Scan Pro App. Please check it.");
+            const url = `https://api.whatsapp.com/send?text=${textMsg}`;
+            window.open(url, '_blank');
+        }
+
+        function toggleEmailList() {
+            const list = document.getElementById('email-list');
+            list.style.display = list.style.display === 'block' ? 'none' : 'block';
+        }
+
+        function sendEmail(emailAddress) {
+            const subject = encodeURIComponent("Scanned Document - LB Scan");
+            const body = encodeURIComponent("Hi,\n\nPlease find the attached document processed via LB Scan App.\n\n[Note: Please remember to attach the downloaded 'LB_Scan_Document.png' from your device gallery before hitting send].\n\nBest Regards,\nLahiru Bandara");
+            window.location.href = `mailto:${emailAddress}?subject=${subject}&body=${body}`;
+        }
+    </script>
+</body>
+</html>
